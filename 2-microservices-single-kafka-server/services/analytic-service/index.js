@@ -2,10 +2,12 @@ import { Kafka } from "kafkajs";
 
 const kafka = new Kafka({
   clientId: "analytic-service",
-  brokers: ["localhost:9094"],
+  brokers: ["localhost:9092", "localhost:9093", "localhost:9094"],
 });
 
-const consumer = kafka.consumer({ groupId: "analytic-service" });
+const consumer = kafka.consumer({
+  groupId: "analytics-service",
+});
 
 const run = async () => {
   try {
@@ -26,24 +28,29 @@ const run = async () => {
               const total = cart
                 .reduce((acc, item) => acc + item.price, 0)
                 .toFixed(2);
-
-              console.log(`Analytic consumer: User ${userId} paid ${total}`);
+              console.log(`Analytic consumer: ${userId} paid ${total}`);
             }
             break;
+
           case "order-successful":
             {
               const value = message.value.toString();
               const { userId, orderId } = JSON.parse(value);
 
-              console.log(`Analytic consumer: Order id ${orderId} created for user id ${userId}`);
+              console.log(
+                `Analytic consumer: Order created orderID:${orderId} for user ${userId}`
+              );
             }
             break;
+
           case "email-successful":
             {
               const value = message.value.toString();
               const { userId, emailId } = JSON.parse(value);
 
-              console.log(`Analytic consumer: Email id ${emailId} sent to user id ${userId}`);
+              console.log(
+                `Analytic consumer: Email Id: ${emailId} sent to userID: ${userId}`
+              );
             }
             break;
 
@@ -52,8 +59,8 @@ const run = async () => {
         }
       },
     });
-  } catch (err) {
-    console.log(err);
+  } catch (error) {
+    console.log(error.message);
   }
 };
 
